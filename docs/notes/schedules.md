@@ -83,6 +83,8 @@ When Pinky is not running, or the computer sleeps, nothing runs. When it starts 
 
 ## Android
 
+Switching to Once or every few hours shows only the first time. Switch back without changing it and the other times are still there. Picking a different time replaces the list so a hidden time cannot become the start time in the preview or on save. Check this without a phone with `./gradlew testDebugUnitTest --tests app.pinky.companion.ScheduleRulesTest` in `android/companion`.
+
 The core keeps the schedules and decides what runs, but a Go timer does not survive Doze. So the app sets an alarm for the next time due, which the core names in each reply (`next_ms`). When the alarm fires, `ScheduleReceiver` sends `schedule_due` with the model's settings and key, the phone's zone, and what only the app knows: whether the phone is locked, in use, or on-phone mode is off. The core runs or skips what is due and answers with the next time.
 
 ### Alarms, not WorkManager

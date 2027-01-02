@@ -218,9 +218,14 @@ object ScheduleRules {
         return (times + t).sorted()
     }
 
-    /** times with the one at i changed to t, sorted and each once. */
-    fun changeTime(times: List<String>, i: Int, t: String): List<String> =
-        times.toMutableList().also { it[i] = t }.distinct().sorted()
+    fun visibleTimes(repeat: String, times: List<String>): List<String> =
+        if (repeat == "once" || repeat == "interval") times.take(1) else times
+
+    /** Keep hidden times until the person changes a time, then sort only the visible ones. */
+    fun changeTime(repeat: String, times: List<String>, i: Int, t: String): List<String> {
+        if (times[i] == t) return times
+        return visibleTimes(repeat, times).toMutableList().also { it[i] = t }.distinct().sorted()
+    }
 
     /** The notification ID of a notice of the core (Notice.ID), apart from the others Pinky posts. */
     fun noticeId(id: Long): Int = NOTICE_IDS + (id % 100_000).toInt()

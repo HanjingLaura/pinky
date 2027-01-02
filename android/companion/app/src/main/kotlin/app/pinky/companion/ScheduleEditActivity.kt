@@ -159,14 +159,14 @@ class ScheduleEditActivity : Activity() {
         val j = JSONObject()
             .put("task", task.trim())
             .put("repeat", repeat)
+            .put("times", JSONArray(ScheduleRules.visibleTimes(repeat, times)))
             .put("paused", paused)
         if (id.isNotEmpty()) j.put("id", id)
         if (zone.isNotEmpty()) j.put("zone", zone)
         when (repeat) {
-            "once" -> j.put("date", date).put("times", JSONArray(times.take(1)))
-            "interval" -> j.put("every", every).put("times", JSONArray(times.take(1)))
-            "weekly" -> j.put("days", JSONArray(days.sorted())).put("times", JSONArray(times))
-            else -> j.put("times", JSONArray(times))
+            "once" -> j.put("date", date)
+            "interval" -> j.put("every", every)
+            "weekly" -> j.put("days", JSONArray(days.sorted()))
         }
         if (condition.isNotBlank()) j.put("condition", condition.trim()).put("cooldown", cooldown)
         return j
@@ -296,7 +296,7 @@ class ScheduleEditActivity : Activity() {
             changed {
                 times = when {
                     i < 0 -> ScheduleRules.addTime(times, t)
-                    i < times.size -> ScheduleRules.changeTime(times, i, t)
+                    i < times.size -> ScheduleRules.changeTime(repeat, times, i, t)
                     else -> listOf(t)
                 }
             }

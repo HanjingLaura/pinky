@@ -59,8 +59,39 @@ class ScheduleRulesTest {
         assertEquals(listOf("08:00"), ScheduleRules.addTime(listOf("08:00"), "08:00"))
         val full = (0 until ScheduleRules.MAX_TIMES).map { ScheduleRules.hhmm(it, 0) }
         assertEquals(full, ScheduleRules.addTime(full, "23:00"))
-        assertEquals(listOf("07:00", "20:00"), ScheduleRules.changeTime(listOf("08:00", "20:00"), 0, "07:00"))
-        assertEquals(listOf("20:00"), ScheduleRules.changeTime(listOf("08:00", "20:00"), 0, "20:00"))
+        assertEquals(listOf("07:00", "20:00"), ScheduleRules.changeTime("daily", listOf("08:00", "20:00"), 0, "07:00"))
+        assertEquals(listOf("20:00"), ScheduleRules.changeTime("daily", listOf("08:00", "20:00"), 0, "20:00"))
+    }
+
+    @Test
+    fun changingTheOnlyVisibleTimeIgnoresHiddenTimes() {
+        val times = listOf("08:00", "12:00")
+        for (picked in listOf("18:00", "07:00")) {
+            val first = listOf("once", "interval").map { repeat ->
+                val edited = ScheduleRules.changeTime(repeat, times, 0, picked)
+                ScheduleRules.visibleTimes(repeat, edited).single()
+            }
+            assertEquals(listOf(picked, picked), first)
+        }
+    }
+
+    @Test
+    fun switchingRepeatWithoutEditingKeepsTheOtherTimes() {
+        val times = listOf("08:00", "12:00")
+        for (repeat in listOf("once", "interval")) {
+            assertEquals(listOf("08:00"), ScheduleRules.visibleTimes(repeat, times))
+            val unchanged = ScheduleRules.changeTime(repeat, times, 0, "08:00")
+            assertEquals(listOf("08:00", "12:00"), ScheduleRules.visibleTimes("daily", unchanged))
+        }
+    }
+
+    @Test
+    fun changingOneOfSeveralTimesSortsAndDeduplicates() {
+        val times = listOf("08:00", "12:00")
+        for (repeat in listOf("daily", "weekdays", "weekly")) {
+            assertEquals(listOf("12:00", "18:00"), ScheduleRules.changeTime(repeat, times, 0, "18:00"))
+            assertEquals(listOf("12:00"), ScheduleRules.changeTime(repeat, times, 0, "12:00"))
+        }
     }
 
     @Test
